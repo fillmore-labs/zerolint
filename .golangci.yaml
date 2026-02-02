@@ -11,31 +11,26 @@ formatters:
     - goimports
 
   settings:
-    gofumpt:
-      extra-rules: true
     goimports:
       local-prefixes:
         - fillmore-labs.com/zerolint
 
 linters:
+  default: none
   enable:
     # keep-sorted start
     - copyloopvar
     - errcheck
-    - errname
     - exptostd
-    - gocheckcompilerdirectives
     - gochecksumtype
     - gocritic
     - godot
     - goheader
-    - gomoddirectives
     - gosec
     - govet
     - iface
     - inamedparam
     - ineffassign
-    - intrange
     - mirror
     - misspell
     - modernize
@@ -51,26 +46,24 @@ linters:
     - tagliatelle
     - testableexamples
     - thelper
-    - tparallel
     - unconvert
     - unused
     - usestdlibvars
     - usetesting
     - wsl_v5
     # keep-sorted end
-    - zerolint
-    - scopeguard
     - errortype
+    - scopeguard
   settings:
     custom:
-      zerolint:
+      errortype:
         type: module
-        description: zerolint checks usage patterns of pointers to zero-size types.
-        original-url: https://fillmore-labs.com/zerolint
+        description: checks pointer/value usage, comparisons and naming of Go error types.
+        original-url: https://fillmore-labs.com/errortype
         settings:
-          level: "full"
-          generated: true
-          match: "^fillmore-labs\\.com/zerolint"
+          recommended: true
+          check-unused: true
+          unchecked-assert: true
       scopeguard:
         type: module
         description: >-
@@ -78,18 +71,7 @@ linters:
           scopes.
         original-url: https://fillmore-labs.com/scopeguard
         settings:
-          conservative: true
           max-lines: 10
-      errortype:
-        type: module
-        description: errortype helps prevent subtle bugs in error handling.
-        original-url: https://fillmore-labs.com/errortype
-        settings:
-          style-check: true
-          deep-is-check: false
-          check-is: true
-          unchecked-assert: true
-          check-unused: true
     # keep-sorted start
     errcheck:
       exclude-functions:
@@ -98,15 +80,17 @@ linters:
         - (io/fs.File).Close
         - (*os.File).Close
         - (*github.com/goccy/go-yaml.Encoder).Close
+        - (*github.com/modelcontextprotocol/go-sdk/mcp.ClientSession).Close
+        - (*github.com/modelcontextprotocol/go-sdk/mcp.ServerSession).Close
       verbose: true
     goheader:
       values:
         const:
           AUTHOR: Oliver Eikemeier
         regexp:
-          RANGE: '((2025\-2026)|(2024\-2025)|2024|2025|2026)'
+          RANGE: ((202[45]-202[56])|202[456])
       template: |-
-        Copyright {{ RANGE }} {{ AUTHOR }}. All Rights Reserved.
+        Copyright {{RANGE}} {{AUTHOR}}. All Rights Reserved.
 
         Licensed under the Apache License, Version 2.0 (the "License");
         you may not use this file except in compliance with the License.
@@ -128,9 +112,13 @@ linters:
             - Fprint
           format:
             - Node
+      excludes:
+        - G304
+        - G703
     govet:
       enable-all: true
       disable:
+        - errorsas
         - fieldalignment
         - shadow
     nlreturn:
@@ -150,7 +138,6 @@ linters:
           arguments:
             - allow-jump: true
         - name: empty-block
-        - name: error-naming
         - name: error-return
         - name: error-strings
         - name: errorf
@@ -168,24 +155,32 @@ linters:
         - name: var-declaration
         - name: var-naming
           # keep-sorted end
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1012
     tagliatelle:
       case:
         rules:
-          json: kebab
+          json: snake
           yaml: kebab
         use-field-name: true
+        overrides:
+          - pkg: gclplugin
+            rules:
+              json: kebab
     wsl_v5:
       disable:
         - assign
         # keep-sorted end
   exclusions:
+    paths:
+      - ^examples/
     rules:
-      - path: examples/
-        source: .
-      - path: ^main\.go$
+      - path: ^ex/
         linters:
-          - gocheckcompilerdirectives
-        text: "go:debug"
+          - goheader
 
 output:
   sort-order: [file, linter]

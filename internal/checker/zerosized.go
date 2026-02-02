@@ -76,7 +76,7 @@ func (c *Checker) lookupOrCalculate(t types.Type) (valueMethod, zeroSized bool) 
 		zeroSized, valueMethod bool
 	}
 
-	// Check cache first, [typeutil.Map] resolves aliases
+	// Check cache first, [golang.org/x/tools/go/types/typeutil.Map] resolves aliases
 	if cached, ok := c.cache.At(t).(typeCache); ok {
 		return cached.valueMethod, cached.zeroSized
 	}

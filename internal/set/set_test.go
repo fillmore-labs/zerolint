@@ -92,7 +92,7 @@ func TestSorted(t *testing.T) {
 			t.Parallel()
 
 			if got := Sorted(tt.args.s); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("Sorted(%q) = %v, want %v", tt.args.s, got, tt.want)
+				t.Errorf("Sorted(%v) = %v, want %v", tt.args.s, got, tt.want)
 			}
 		})
 	}
@@ -117,7 +117,7 @@ func TestAllSorted(t *testing.T) {
 			t.Parallel()
 
 			if got := slices.Collect(AllSorted(tt.args.s)); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("AllSorted(%q) = %v, want %v", tt.args.s, got, tt.want)
+				t.Errorf("AllSorted(%v) = %v, want %v", tt.args.s, got, tt.want)
 			}
 		})
 	}
